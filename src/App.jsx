@@ -1,421 +1,389 @@
 
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
+import {
+  Film,
+  Home,
+  Video,
+  Image,
+  Mic,
+  MessageCircle,
+  Menu,
+  Sparkles,
+  Play,
+  ChevronRight,
+  WandSparkles
+} from 'lucide-react';
+
+import AIStudio from './AIStudio.jsx';
+import Editor from './Editor.jsx';
+
+import './AIStudio.css';
+import './Editor.css';
 
 export default function App() {
   const [page, setPage] = useState('home');
-  const [videoURL, setVideoURL] = useState('');
-  const [projectName, setProjectName] = useState('Untitled Project');
-  const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
-  const [volume, setVolume] = useState(100);
-  const [brightness, setBrightness] = useState(100);
-  const [contrast, setContrast] = useState(100);
-  const [saturation, setSaturation] = useState(100);
-  const [ratio, setRatio] = useState('9:16');
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [tool, setTool] = useState('Media');
-  const [history, setHistory] = useState([]);
-  const [future, setFuture] = useState([]);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const videoRef = useRef(null);
-  const fileRef = useRef(null);
-
-  const formatTime = (seconds) => {
-    if (!Number.isFinite(seconds)) return '00:00';
-    const min = Math.floor(seconds / 60);
-    const sec = Math.floor(seconds % 60);
-    return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  const navigate = (nextPage) => {
+    setPage(nextPage);
+    setMenuOpen(false);
   };
 
-  const importVideo = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (videoURL) URL.revokeObjectURL(videoURL);
-
-    const url = URL.createObjectURL(file);
-    setVideoURL(url);
-    setProjectName(file.name.replace(/\.[^/.]+$/, ''));
-    setCurrentTime(0);
-  };
-
-  const playVideo = () => {
-    videoRef.current?.play()
-      .then(() => setPlaying(true))
-      .catch(() => setPlaying(false));
-  };
-
-  const pauseVideo = () => {
-    videoRef.current?.pause();
-    setPlaying(false);
-  };
-
-  const changeSpeed = (value) => {
-    const next = Number(value);
-    setSpeed(next);
-    if (videoRef.current) videoRef.current.playbackRate = next;
-  };
-
-  const changeVolume = (value) => {
-    const next = Number(value);
-    setVolume(next);
-    if (videoRef.current) videoRef.current.volume = next / 100;
-  };
-
-  const updateSetting = (name, value) => {
-    const next = Number(value);
-
-    setHistory((old) => [...old, {
-      brightness, contrast, saturation
-    }]);
-    setFuture([]);
-
-    if (name === 'brightness') setBrightness(next);
-    if (name === 'contrast') setContrast(next);
-    if (name === 'saturation') setSaturation(next);
-  };
-
-  const undo = () => {
-    if (!history.length) return;
-    const previous = history[history.length - 1];
-
-    setFuture((old) => [...old, {
-      brightness, contrast, saturation
-    }]);
-
-    setBrightness(previous.brightness);
-    setContrast(previous.contrast);
-    setSaturation(previous.saturation);
-    setHistory((old) => old.slice(0, -1));
-  };
-
-  const redo = () => {
-    if (!future.length) return;
-    const next = future[future.length - 1];
-
-    setHistory((old) => [...old, {
-      brightness, contrast, saturation
-    }]);
-
-    setBrightness(next.brightness);
-    setContrast(next.contrast);
-    setSaturation(next.saturation);
-    setFuture((old) => old.slice(0, -1));
-  };
-
-  const seekVideo = (value) => {
-    if (videoRef.current && duration) {
-      videoRef.current.currentTime = Number(value);
-      setCurrentTime(Number(value));
-    }
-  };
-
-  const openEditor = () => {
-    setPage('editor');
-  };
-
-  const editorTools = [
-    'Media',
-    'Audio',
-    'Text',
-    'Stickers',
-    'Effects',
-    'Filters',
-    'Transitions',
-    'Captions'
+  const navItems = [
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'ai', label: 'AI Studio', icon: Sparkles },
+    { id: 'editor', label: 'Video Editor', icon: Film },
+    { id: 'chat', label: 'AI Assistant', icon: MessageCircle }
   ];
 
-  const filterStyle = {
-    filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`
-  };
+  const features = [
+    {
+      title: 'AI Video Generator',
+      description: 'Create videos using your ideas and scripts.',
+      icon: Video,
+      color: '#2563eb',
+      action: 'ai'
+    },
+    {
+      title: 'AI Photo Generator',
+      description: 'Turn your imagination into images.',
+      icon: Image,
+      color: '#9333ea',
+      action: 'ai'
+    },
+    {
+      title: 'AI Voice Studio',
+      description: 'Explore AI voice creation tools.',
+      icon: Mic,
+      color: '#0891b2',
+      action: 'ai'
+    },
+    {
+      title: 'Video Editor',
+      description: 'Import and edit your videos.',
+      icon: Film,
+      color: '#059669',
+      action: 'editor'
+    }
+  ];
+
+  if (page === 'editor') {
+    return (
+      <div>
+        <button
+          onClick={() => navigate('home')}
+          style={{
+            position: 'fixed',
+            top: 10,
+            left: 10,
+            zIndex: 2000,
+            padding: '9px 14px',
+            border: '1px solid #475569',
+            borderRadius: 8,
+            background: '#111827',
+            color: 'white',
+            cursor: 'pointer'
+          }}
+        >
+          ← Home
+        </button>
+        <Editor />
+      </div>
+    );
+  }
+
+  if (page === 'ai') {
+    return (
+      <div>
+        <button
+          onClick={() => navigate('home')}
+          style={{
+            position: 'fixed',
+            top: 10,
+            left: 10,
+            zIndex: 2000,
+            padding: '9px 14px',
+            border: '1px solid #475569',
+            borderRadius: 8,
+            background: '#111827',
+            color: 'white',
+            cursor: 'pointer'
+          }}
+        >
+          ← Home
+        </button>
+        <AIStudio />
+      </div>
+    );
+  }
+
+  if (page === 'chat') {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        background: '#090d18',
+        color: 'white',
+        padding: 30
+      }}>
+        <button onClick={() => navigate('home')}>← Home</button>
+        <h1>AI Assistant</h1>
+        <p>AI Assistant interface will be connected here.</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="app-container">
+    <div style={{
+      minHeight: '100vh',
+      background: '#090d18',
+      color: '#fff',
+      fontFamily: 'Arial, sans-serif'
+    }}>
 
-      <aside className="sidebar">
-        <div className="logo">
-          <h1>KALP <span>AI</span></h1>
+      <header style={{
+        minHeight: 70,
+        padding: '12px 22px',
+        background: '#111827',
+        borderBottom: '1px solid #263247',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12
+      }}>
+
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12
+        }}>
+          <div style={{
+            width: 43,
+            height: 43,
+            borderRadius: 12,
+            background: 'linear-gradient(135deg,#2563eb,#9333ea)',
+            display: 'grid',
+            placeItems: 'center'
+          }}>
+            <WandSparkles size={24} />
+          </div>
+
+          <div>
+            <h2 style={{ margin: 0, fontSize: 19 }}>
+              KALP AI
+            </h2>
+            <small style={{ color: '#94a3b8' }}>
+              Your Creative AI Studio
+            </small>
+          </div>
         </div>
 
-        <nav className="sidebar-menu">
-          <button onClick={() => setPage('home')}>⌂ Home</button>
-          <button onClick={() => setPage('projects')}>▣ My Projects</button>
-          <button onClick={() => setPage('templates')}>▤ Templates</button>
-          <button onClick={() => setPage('ai-video')}>✦ AI Video</button>
-          <button onClick={() => setPage('ai-image')}>▧ AI Image</button>
-          <button onClick={() => setPage('ai-voice')}>♫ AI Voice</button>
+        <button
+          onClick={() => setMenuOpen(!menuOpen)}
+          style={{
+            background: '#263449',
+            color: 'white',
+            border: 'none',
+            borderRadius: 8,
+            padding: 10,
+            cursor: 'pointer'
+          }}
+        >
+          <Menu size={22} />
+        </button>
+      </header>
+
+      {menuOpen && (
+        <nav style={{
+          background: '#172033',
+          padding: 12,
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 10
+        }}>
+          {navItems.map(item => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => navigate(item.id)}
+                style={{
+                  padding: '10px 14px',
+                  background: '#263449',
+                  border: '1px solid #334155',
+                  borderRadius: 8,
+                  color: 'white',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8
+                }}
+              >
+                <Icon size={17} />
+                {item.label}
+              </button>
+            );
+          })}
         </nav>
+      )}
 
-        <div className="sidebar-footer">
-          <button onClick={() => setPage('settings')}>⚙ Settings</button>
-          <button onClick={() => setPage('help')}>? Help & Support</button>
+      <main style={{
+        maxWidth: 1200,
+        margin: 'auto',
+        padding: '35px 20px'
+      }}>
+
+        <section style={{
+          padding: '35px 25px',
+          borderRadius: 20,
+          background: 'linear-gradient(120deg,#172554,#312e81,#581c87)',
+          border: '1px solid #4338ca'
+        }}>
+          <span style={{
+            color: '#bfdbfe',
+            fontSize: 12,
+            letterSpacing: 2
+          }}>
+            WELCOME TO KALP AI
+          </span>
+
+          <h1 style={{
+            fontSize: 'clamp(28px,5vw,46px)',
+            margin: '14px 0'
+          }}>
+            Create Something Amazing
+          </h1>
+
+          <p style={{
+            color: '#dbeafe',
+            maxWidth: 550,
+            lineHeight: 1.7
+          }}>
+            Create videos, images and voices, and edit your
+            creative projects in one AI studio.
+          </p>
+
+          <button
+            onClick={() => navigate('ai')}
+            style={{
+              padding: '13px 20px',
+              background: 'white',
+              color: '#1e1b4b',
+              border: 'none',
+              borderRadius: 9,
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8
+            }}
+          >
+            <Play size={17} />
+            Explore AI Studio
+          </button>
+        </section>
+
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          margin: '35px 0 20px'
+        }}>
+          <h2 style={{ fontSize: 21, margin: 0 }}>
+            Creative Tools
+          </h2>
+          <Sparkles color="#60a5fa" />
         </div>
-      </aside>
 
-      <main className="main-content">
+        <section style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))',
+          gap: 17
+        }}>
+          {features.map(feature => {
+            const Icon = feature.icon;
 
-        {page === 'home' && (
-          <>
-            <header className="top-header">
-              <div>
-                <h2>Creative Studio</h2>
-                <p>Welcome to KALP AI Editor</p>
-              </div>
-              <button onClick={openEditor}>+ New Project</button>
-            </header>
+            return (
+              <button
+                key={feature.title}
+                onClick={() => navigate(feature.action)}
+                style={{
+                  textAlign: 'left',
+                  padding: 22,
+                  minHeight: 180,
+                  background: '#111827',
+                  border: '1px solid #263247',
+                  borderRadius: 15,
+                  color: 'white',
+                  cursor: 'pointer'
+                }}
+              >
+                <div style={{
+                  width: 45,
+                  height: 45,
+                  borderRadius: 12,
+                  background: feature.color,
+                  display: 'grid',
+                  placeItems: 'center',
+                  marginBottom: 18
+                }}>
+                  <Icon size={23} />
+                </div>
 
-            <section className="welcome-banner">
-              <div>
-                <h1>Create Your Next Masterpiece</h1>
-                <p>Edit videos, create AI images, generate voices and more.</p>
-                <button onClick={openEditor}>+ Create New Project</button>
-              </div>
-            </section>
+                <h3 style={{
+                  fontSize: 16,
+                  margin: '0 0 9px'
+                }}>
+                  {feature.title}
+                </h3>
 
-            <section className="quick-tools">
-              <h2>AI Creative Tools</h2>
-              <div className="tools-grid">
-                <button onClick={openEditor}>
-                  <span>🎬</span>
-                  <strong>Video Editor</strong>
-                  <small>Edit your videos</small>
-                </button>
+                <p style={{
+                  color: '#94a3b8',
+                  fontSize: 12,
+                  lineHeight: 1.6
+                }}>
+                  {feature.description}
+                </p>
 
-                <button onClick={() => setPage('ai-video')}>
-                  <span>✨</span>
-                  <strong>AI Video</strong>
-                  <small>Generate AI videos</small>
-                </button>
-
-                <button onClick={() => setPage('ai-image')}>
-                  <span>🖼</span>
-                  <strong>AI Image</strong>
-                  <small>Create pictures</small>
-                </button>
-
-                <button onClick={() => setPage('ai-voice')}>
-                  <span>🎙</span>
-                  <strong>AI Voice</strong>
-                  <small>Generate voices</small>
-                </button>
-
-                <button onClick={() => setPage('ai-voice')}>
-                  <span>🔊</span>
-                  <strong>Text to Speech</strong>
-                  <small>Convert text to voice</small>
-                </button>
-
-                <button onClick={openEditor}>
-                  <span>💬</span>
-                  <strong>Auto Captions</strong>
-                  <small>Subtitle workspace</small>
-                </button>
-              </div>
-            </section>
-
-            <section className="recent-projects">
-              <h2>Recent Projects</h2>
-              <p>{videoURL ? projectName : 'No projects created yet.'}</p>
-            </section>
-          </>
-        )}
-
-        {page === 'editor' && (
-          <>
-            <header className="editor-header">
-              <button onClick={() => setPage('home')}>← Home</button>
-
-              <input
-                value={projectName}
-                onChange={(e) => setProjectName(e.target.value)}
-                aria-label="Project name"
-              />
-
-              <button onClick={undo} disabled={!history.length}>↶ Undo</button>
-              <button onClick={redo} disabled={!future.length}>↷ Redo</button>
-              <button onClick={() => fileRef.current?.click()}>
-                Import Video
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'flex-end'
+                }}>
+                  <ChevronRight color="#60a5fa" size={20} />
+                </div>
               </button>
-              <button onClick={() => alert('Export feature will be added next.')}>
-                Export
-              </button>
-            </header>
+            );
+          })}
+        </section>
 
-            <div className="editor-layout">
-
-              <aside className="editor-sidebar">
-                {editorTools.map((name) => (
-                  <button
-                    key={name}
-                    className={tool === name ? 'active' : ''}
-                    onClick={() => {
-                      setTool(name);
-                      if (name === 'Media') fileRef.current?.click();
-                    }}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </aside>
-
-              <section className="preview-area">
-                <div className="preview-heading">
-                  <h3>Preview</h3>
-
-                  <select
-                    value={ratio}
-                    onChange={(e) => setRatio(e.target.value)}
-                  >
-                    <option value="9:16">9:16 Portrait</option>
-                    <option value="16:9">16:9 Landscape</option>
-                    <option value="1:1">1:1 Square</option>
-                  </select>
-                </div>
-
-                <div
-                  className={`video-preview ratio-${ratio.replace(':', '-')}`}
-                  style={filterStyle}
-                >
-                  {videoURL ? (
-                    <video
-                      ref={videoRef}
-                      src={videoURL}
-                      playsInline
-                      onLoadedMetadata={(e) => setDuration(e.target.duration)}
-                      onTimeUpdate={(e) => setCurrentTime(e.target.currentTime)}
-                      onEnded={() => setPlaying(false)}
-                    />
-                  ) : (
-                    <div className="preview-placeholder">
-                      <span>🎬</span>
-                      <p>Import a video to start editing</p>
-                      <button onClick={() => fileRef.current?.click()}>
-                        Choose Video
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                <div className="playback-controls">
-                  <button onClick={playVideo} disabled={!videoURL}>▶</button>
-                  <button onClick={pauseVideo} disabled={!videoURL}>Ⅱ</button>
-
-                  <span>{formatTime(currentTime)}</span>
-
-                  <input
-                    type="range"
-                    min="0"
-                    max={duration || 100}
-                    value={Math.min(currentTime, duration || 100)}
-                    onChange={(e) => seekVideo(e.target.value)}
-                    disabled={!videoURL}
-                  />
-
-                  <span>{formatTime(duration)}</span>
-                </div>
-              </section>
-
-              <aside className="properties-panel">
-                <h3>Properties</h3>
-
-                <label>Playback Speed</label>
-                <select
-                  value={speed}
-                  onChange={(e) => changeSpeed(e.target.value)}
-                >
-                  <option value="0.5">0.5x</option>
-                  <option value="1">1x</option>
-                  <option value="1.5">1.5x</option>
-                  <option value="2">2x</option>
-                </select>
-
-                <label>Volume</label>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={volume}
-                  onChange={(e) => changeVolume(e.target.value)}
-                />
-
-                <label>Brightness</label>
-                <input
-                  type="range"
-                  min="0"
-                  max="200"
-                  value={brightness}
-                  onChange={(e) => updateSetting('brightness', e.target.value)}
-                />
-
-                <label>Contrast</label>
-                <input
-                  type="range"
-                  min="0"
-                  max="200"
-                  value={contrast}
-                  onChange={(e) => updateSetting('contrast', e.target.value)}
-                />
-
-                <label>Saturation</label>
-                <input
-                  type="range"
-                  min="0"
-                  max="200"
-                  value={saturation}
-                  onChange={(e) => updateSetting('saturation', e.target.value)}
-                />
-              </aside>
-
-            </div>
-
-            <section className="timeline-area">
-              <div className="timeline-heading">
-                <h3>Timeline Editor</h3>
-                <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
-              </div>
-
-              <div className="timeline-ruler">
-                <span>00:00</span>
-                <span>00:05</span>
-                <span>00:10</span>
-                <span>00:15</span>
-                <span>00:20</span>
-              </div>
-
-              <div className="timeline-track">
-                <strong>Video Track</strong>
-                {videoURL && <span className="clip-block">{projectName}</span>}
-              </div>
-
-              <div className="timeline-track">
-                <strong>Audio Track</strong>
-              </div>
-
-              <div className="timeline-track">
-                <strong>Text Track</strong>
-              </div>
-            </section>
-
-            <input
-              ref={fileRef}
-              type="file"
-              accept="video/*"
-              hidden
-              onChange={importVideo}
-            />
-          </>
-        )}
-
-        {!['home', 'editor'].includes(page) && (
-          <section className="other-screen">
-            <button onClick={() => setPage('home')}>← Back to Home</button>
-            <h2>{page.replace('-', ' ').toUpperCase()}</h2>
-            <p>This workspace will be developed in a future update.</p>
-          </section>
-        )}
+        <section style={{
+          marginTop: 30,
+          padding: 22,
+          background: '#111827',
+          border: '1px solid #263247',
+          borderRadius: 15
+        }}>
+          <h3>Start Your Creative Journey</h3>
+          <p style={{
+            color: '#94a3b8',
+            fontSize: 13,
+            lineHeight: 1.7
+          }}>
+            Choose a creative tool above to open its workspace.
+            More KALP AI features can be added as the project grows.
+          </p>
+        </section>
 
       </main>
+
+      <footer style={{
+        padding: 20,
+        textAlign: 'center',
+        color: '#64748b',
+        borderTop: '1px solid #263247',
+        fontSize: 12
+      }}>
+        © 2026 KALP AI Studio
+      </footer>
+
     </div>
   );
 }
