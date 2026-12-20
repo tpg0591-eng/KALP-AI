@@ -1,0 +1,17 @@
+
+{
+  "appId": "com.kalp.ai.editor",
+  "appName": "KALP AI Editor",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "launchAutoHide": true,
+      "backgroundColor": "#080D18",
+      "showSpinner": false
+    }
+  }
+}
